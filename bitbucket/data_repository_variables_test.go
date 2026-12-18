@@ -18,8 +18,8 @@ func TestAccDataSourceRepositoryVariables_basic(t *testing.T) {
 	workspace := os.Getenv("BITBUCKET_TEAM")
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:  func() { testAccPreCheck(t) },
-		Providers: testAccProviders,
+		PreCheck:          func() { testAccPreCheck(t) },
+		ProviderFactories: testAccProviderFactories,
 		Steps: []resource.TestStep{
 			{
 				Config: testAccBitbucketRepositoryVariablesConfig(workspace, rName),
@@ -27,7 +27,6 @@ func TestAccDataSourceRepositoryVariables_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(dataSourceName, "variables.#", "1"),
 					resource.TestCheckResourceAttrPair(dataSourceName, "variables.0.uuid", resourceName, "uuid"),
 					resource.TestCheckResourceAttr(dataSourceName, "variables.0.key", "test"),
-					resource.TestCheckResourceAttr(dataSourceName, "variables.0.value", "test-val"),
 					resource.TestCheckResourceAttr(dataSourceName, "variables.0.secured", "false"),
 				),
 			},

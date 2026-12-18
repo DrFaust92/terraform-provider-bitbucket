@@ -35,11 +35,6 @@ func dataRepositoryVariables() *schema.Resource {
 							Type:     schema.TypeString,
 							Computed: true,
 						},
-						"value": {
-							Type:      schema.TypeString,
-							Computed:  true,
-							Sensitive: true,
-						},
 						"secured": {
 							Type:     schema.TypeBool,
 							Computed: true,
@@ -64,11 +59,11 @@ func dataReadRepositoryVariables(ctx context.Context, d *schema.ResourceData, m 
 
 	variables := make([]interface{}, 0, len(vars))
 	for _, v := range vars {
-		// The API never returns the value of a secured variable.
+		// Values are left out: Terraform only honours Sensitive on the outer
+		// variables list, so non-secured values would show in plans.
 		variables = append(variables, map[string]interface{}{
 			"uuid":    v.Uuid,
 			"key":     v.Key,
-			"value":   v.Value,
 			"secured": v.Secured,
 		})
 	}

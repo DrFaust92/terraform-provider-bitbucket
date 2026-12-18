@@ -47,7 +47,6 @@ The following arguments are supported:
 ## Attributes Reference
 
 * `variables` - The repository's pipeline variables, sorted by key. Each has:
-  * `uuid` - The UUID identifying the variable.
-  * `key` - The variable's key.
-  * `value` - (Sensitive) The variable's value. Empty for secured variables, whose value the API never returns.
-  * `secured` - Whether the variable is secured.
+    * `uuid` - The UUID identifying the variable.
+    * `key` - The variable's key.
+    * `secured` - Whether the variable is secured.
