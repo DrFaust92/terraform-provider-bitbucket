@@ -1426,7 +1426,7 @@ func testAccCheckBitbucketBranchRestrictionImportStateIdFunc(resourceName string
 }
 
 // TestAccBitbucketBranchRestriction_valueZero checks that `value = 0` is sent
-// on both create and update rather than dropped (issue #19).
+// on both create and update rather than dropped by the client's omitempty.
 func TestAccBitbucketBranchRestriction_valueZero(t *testing.T) {
 	rName := acctest.RandomWithPrefix("tf-test")
 	testUser := os.Getenv("BITBUCKET_TEAM")
@@ -1464,7 +1464,7 @@ func TestAccBitbucketBranchRestriction_valueZero(t *testing.T) {
 }
 
 // TestBranchRestrictionValue covers sending `value`: a non-zero value is
-// always sent, an explicit `value = 0` is sent (issue #19), and an unset
+// always sent, an explicit `value = 0` is sent despite omitempty, and an unset
 // value is left out of the request body.
 func TestBranchRestrictionValue(t *testing.T) {
 	cases := []struct {
