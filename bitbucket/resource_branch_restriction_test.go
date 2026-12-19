@@ -1500,11 +1500,18 @@ func TestAccBitbucketBranchRestriction_valueZeroUnusedKind(t *testing.T) {
 func TestBranchRestrictionValue(t *testing.T) {
 	cases := []struct {
 		name      string
+		kind      string
 		value     string
 		rawConfig cty.Value
 		wantValue *int32
 		wantJSON  string
 	}{
+		{
+			name:      "explicit zero on a kind without a value",
+			kind:      "push",
+			value:     "0",
+			rawConfig: cty.ObjectVal(map[string]cty.Value{"value": cty.NumberIntVal(0)}),
+		},
 		{
 			name:      "non-zero value",
 			value:     "2",
@@ -1538,6 +1545,9 @@ func TestBranchRestrictionValue(t *testing.T) {
 				"kind":              "require_commits_behind",
 				"pattern":           "main",
 				"branch_match_kind": "glob",
+			}
+			if tc.kind != "" {
+				attrs["kind"] = tc.kind
 			}
 			if tc.value != "" {
 				attrs["value"] = tc.value

@@ -202,14 +202,24 @@ func branchRestrictionCustomizeDiff(_ context.Context, d *schema.ResourceDiff, _
 
 // branchRestrictionValue returns the value to send, or nil to leave it out of
 // the request. It is sent when non-zero, and also when it is 0 but set
-// explicitly in config, so `value = 0` reaches Bitbucket while an unset
-// value is still omitted.
+// explicitly in config for a kind that accepts 0, so `value = 0` reaches
+// Bitbucket while an unset value is still omitted.
 func branchRestrictionValue(d *schema.ResourceData) *int32 {
 	v := int32(d.Get("value").(int))
-	if v != 0 || configAttrSet(d.GetRawConfig(), "value") {
+	if v != 0 || (configAttrSet(d.GetRawConfig(), "value") && kindAcceptsZeroValue(d.Get("kind").(string))) {
 		return &v
 	}
 	return nil
+}
+
+// kindAcceptsZeroValue reports whether Bitbucket accepts `"value": 0` for
+// kind. It answers HTTP 400 "value out of range: 0" for kinds such as push.
+func kindAcceptsZeroValue(kind string) bool {
+	switch kind {
+	case "require_commits_behind":
+		return true
+	}
+	return false
 }
 
 // configAttrSet reports whether attr is set in config. d.Get can't tell
