@@ -26,6 +26,19 @@
       "schedule": [
         "before 6am on monday"
       ]
+    },
+    {
+      "description": "A major bump of an indirect Go module changes its import path (/vN): nothing imports the new path, so the update never takes effect",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepTypes": [
+        "indirect"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
     }
   ]
 }
