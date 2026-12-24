@@ -75,11 +75,7 @@ func resourceWorkspaceVariableCreate(ctx context.Context, d *schema.ResourceData
 
 	workspace := d.Get("workspace").(string)
 
-	log.Printf("[DEBUG] Workspace Variable Request: %#v", workspacePipeBody)
-
 	rvRes, res, err := pipeApi.CreatePipelineVariableForWorkspace(c.AuthContext, workspace, workspacePipeBody)
-
-	log.Printf("[DEBUG] Workspace Variable Create Request Res: %#v", res)
 
 	if err := handleClientError(res, err); err != nil {
 		return diag.FromErr(err)
@@ -100,8 +96,6 @@ func resourceWorkspaceVariableRead(ctx context.Context, d *schema.ResourceData, 
 	}
 
 	rvRes, res, err := pipeApi.GetPipelineVariableForWorkspace(c.AuthContext, workspace, uuid)
-
-	log.Printf("[DEBUG] Workspace Variable Get Request Res: %#v", res)
 
 	if res != nil && res.StatusCode == http.StatusNotFound {
 		log.Printf("[WARN] Workspace Variable (%s) not found, removing from state", d.Id())

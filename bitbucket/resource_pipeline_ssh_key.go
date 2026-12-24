@@ -55,7 +55,6 @@ func resourcePipelineSshKeysPut(ctx context.Context, d *schema.ResourceData, m i
 	pipeApi := c.ApiClient.PipelinesApi
 
 	pipeSshKey := expandPipelineSshKey(d)
-	log.Printf("[DEBUG] Pipeline Ssh Key Request: %#v", pipeSshKey)
 
 	repo := d.Get("repository").(string)
 	workspace := d.Get("workspace").(string)
