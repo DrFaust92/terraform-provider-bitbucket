@@ -2,8 +2,6 @@ package bitbucket
 
 import (
 	"context"
-	"encoding/json"
-	"io"
 	"log"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -81,18 +79,9 @@ func dataReadCurrentUser(ctx context.Context, d *schema.ResourceData, m interfac
 		return diag.FromErr(err)
 	}
 
-	emailBody, readerr := io.ReadAll(curUserEmails.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] Current User Emails Response JSON: %v", string(emailBody))
-
 	var emails PaginatedUserEmails
-
-	decodeerr := json.Unmarshal(emailBody, &emails)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(curUserEmails, &emails); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] Current User Emails Response Decoded: %#v", emails)

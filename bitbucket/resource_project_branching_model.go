@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -138,14 +137,8 @@ func resourceProjectBranchingModelsPut(ctx context.Context, d *schema.ResourceDa
 		return diag.FromErr(err)
 	}
 
-	body, readerr := io.ReadAll(branchingModelReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	decodeerr := json.Unmarshal(body, &branchingModel)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(branchingModelReq, &branchingModel); err != nil {
+		return diag.FromErr(err)
 	}
 
 	d.SetId(fmt.Sprintf("%s/%s", d.Get("workspace").(string), d.Get("project").(string)))
@@ -177,16 +170,8 @@ func resourceProjectBranchingModelsRead(ctx context.Context, d *schema.ResourceD
 	}
 
 	var branchingModel *BranchingModel
-	body, readerr := io.ReadAll(branchingModelsReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] Project Branching Model Response JSON: %v", string(body))
-
-	decodeerr := json.Unmarshal(body, &branchingModel)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(branchingModelsReq, &branchingModel); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] Project Branching Model Response Decoded: %#v", branchingModel)

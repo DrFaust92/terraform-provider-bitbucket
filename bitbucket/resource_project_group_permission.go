@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -94,14 +93,8 @@ func resourceProjectGroupPermissionPut(ctx context.Context, d *schema.ResourceDa
 		return diag.FromErr(err)
 	}
 
-	body, readerr := io.ReadAll(permissionReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	decodeerr := json.Unmarshal(body, &permission)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(permissionReq, &permission); err != nil {
+		return diag.FromErr(err)
 	}
 
 	if d.IsNewResource() {
@@ -137,16 +130,8 @@ func resourceProjectGroupPermissionRead(ctx context.Context, d *schema.ResourceD
 
 	var permission ProjectGroupPermission
 
-	body, readerr := io.ReadAll(permissionReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("Project Group Permission raw is: %#v", string(body))
-
-	decodeerr := json.Unmarshal(body, &permission)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(permissionReq, &permission); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("Project Group Permission decoded is: %#v", permission)

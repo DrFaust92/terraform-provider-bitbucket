@@ -2,9 +2,7 @@ package bitbucket
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"strings"
 
@@ -166,17 +164,9 @@ func dataReadProject(ctx context.Context, d *schema.ResourceData, m interface{})
 		return diag.FromErr(err)
 	}
 
-	repoBody, readerr := io.ReadAll(res.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-	log.Printf("[DEBUG] http response: %v", res)
-	log.Printf("[DEBUG] repo response: %v", repoBody)
-
 	var project bitbucket.Project
-	decodeerr := json.Unmarshal(repoBody, &project)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(res, &project); err != nil {
+		return diag.FromErr(err)
 	}
 
 	d.SetId(fmt.Sprintf("%s/%s", workspace, projectKey))

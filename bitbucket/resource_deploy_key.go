@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -76,18 +75,9 @@ func resourceDeployKeysCreate(ctx context.Context, d *schema.ResourceData, m int
 		return diag.FromErr(err)
 	}
 
-	body, readerr := io.ReadAll(deployKeyReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] Deploy Keys Create Response JSON: %v", string(body))
-
 	var deployKeyRes SshKey
-
-	decodeerr := json.Unmarshal(body, &deployKeyRes)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(deployKeyReq, &deployKeyRes); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] Deploy Keys Create Response Decoded: %#v", deployKeyRes)

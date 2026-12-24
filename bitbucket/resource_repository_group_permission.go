@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -94,14 +93,8 @@ func resourceRepositoryGroupPermissionPut(ctx context.Context, d *schema.Resourc
 		return diag.FromErr(err)
 	}
 
-	body, readerr := io.ReadAll(permissionReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	decodeerr := json.Unmarshal(body, &permission)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(permissionReq, &permission); err != nil {
+		return diag.FromErr(err)
 	}
 
 	if d.IsNewResource() {
@@ -137,16 +130,8 @@ func resourceRepositoryGroupPermissionRead(ctx context.Context, d *schema.Resour
 
 	var permission RepositoryGroupPermission
 
-	body, readerr := io.ReadAll(permissionReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("Repository Group Permission raw is: %#v", string(body))
-
-	decodeerr := json.Unmarshal(body, &permission)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(permissionReq, &permission); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("Repository Group Permission decoded is: %#v", permission)

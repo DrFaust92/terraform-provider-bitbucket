@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -177,14 +176,8 @@ func resourceHookCreate(ctx context.Context, d *schema.ResourceData, m interface
 		return diag.FromErr(err)
 	}
 
-	body, readerr := io.ReadAll(hookReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	decodeerr := json.Unmarshal(body, &hook)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(hookReq, &hook); err != nil {
+		return diag.FromErr(err)
 	}
 
 	d.SetId(hook.UUID)
@@ -215,16 +208,8 @@ func resourceHookRead(ctx context.Context, d *schema.ResourceData, m interface{}
 	if hookReq.StatusCode == 200 {
 		var hook Hook
 
-		body, readerr := io.ReadAll(hookReq.Body)
-		if readerr != nil {
-			return diag.FromErr(readerr)
-		}
-
-		log.Printf("[DEBUG] Hook json: %s", string(body))
-
-		decodeerr := json.Unmarshal(body, &hook)
-		if decodeerr != nil {
-			return diag.FromErr(decodeerr)
+		if err := decodeJSON(hookReq, &hook); err != nil {
+			return diag.FromErr(err)
 		}
 
 		d.Set("uuid", hook.UUID)

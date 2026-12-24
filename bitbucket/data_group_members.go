@@ -2,9 +2,7 @@ package bitbucket
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 
 	"github.com/DrFaust92/bitbucket-go-client"
@@ -77,16 +75,8 @@ func dataReadGroupMembers(ctx context.Context, d *schema.ResourceData, m interfa
 
 	var members []bitbucket.Account
 
-	body, readerr := io.ReadAll(groupsReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] Group Membership Response JSON: %v", string(body))
-
-	decodeerr := json.Unmarshal(body, &members)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(groupsReq, &members); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] Group Membership Response Decoded: %#v", members)
