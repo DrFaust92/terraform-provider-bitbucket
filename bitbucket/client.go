@@ -195,3 +195,13 @@ func (c *Client) PutOnly(endpoint string) (*http.Response, error) {
 func (c *Client) Delete(endpoint string) (*http.Response, error) {
 	return c.Do("DELETE", endpoint, nil, "application/json")
 }
+
+// decodeJSON reads res.Body, closes it and decodes it as JSON into out.
+func decodeJSON(res *http.Response, out any) error {
+	defer res.Body.Close()
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(body, out)
+}

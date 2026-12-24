@@ -2,9 +2,7 @@ package bitbucket
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 
@@ -91,18 +89,9 @@ func dataReadIPRanges(ctx context.Context, d *schema.ResourceData, m interface{}
 		return diag.Errorf("IP whitelist not found")
 	}
 
-	body, readerr := io.ReadAll(req.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] IP Ranges Response JSON: %v", string(body))
-
 	var pageIpRanges PaginatedIPRanges
-
-	decodeerr := json.Unmarshal(body, &pageIpRanges)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(req, &pageIpRanges); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] IP Ranges Decoded: %#v", pageIpRanges)

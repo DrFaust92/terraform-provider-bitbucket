@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 
 	"net/http"
@@ -454,15 +453,8 @@ func doBranchRestrictionRequest(client Client, method, endpoint string, body *br
 	if err != nil {
 		return nil, res, err
 	}
-	defer res.Body.Close()
-
-	data, err := io.ReadAll(res.Body)
-	if err != nil {
-		return nil, res, err
-	}
-
 	var out branchRestrictionBody
-	if err := json.Unmarshal(data, &out); err != nil {
+	if err := decodeJSON(res, &out); err != nil {
 		return nil, res, fmt.Errorf("decoding branch restriction response: %w", err)
 	}
 

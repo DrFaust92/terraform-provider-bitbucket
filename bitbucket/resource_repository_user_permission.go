@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -91,14 +90,8 @@ func resourceRepositoryUserPermissionPut(ctx context.Context, d *schema.Resource
 		return diag.FromErr(err)
 	}
 
-	body, readerr := io.ReadAll(permissionReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	decodeerr := json.Unmarshal(body, &permission)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(permissionReq, &permission); err != nil {
+		return diag.FromErr(err)
 	}
 
 	if d.IsNewResource() {
@@ -138,16 +131,8 @@ func resourceRepositoryUserPermissionRead(ctx context.Context, d *schema.Resourc
 
 	var permission RepositoryUserPermission
 
-	body, readerr := io.ReadAll(permissionReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("Repository User Permission raw is: %#v", string(body))
-
-	decodeerr := json.Unmarshal(body, &permission)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(permissionReq, &permission); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("Repository User Permission decoded is: %#v", permission)

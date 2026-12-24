@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -150,16 +149,11 @@ func doPipelineRunnerRequest(client Client, method, endpoint string, body *pipel
 	if err != nil {
 		return res, err
 	}
-	defer res.Body.Close()
-
 	if out == nil {
+		res.Body.Close()
 		return res, nil
 	}
-	data, err := io.ReadAll(res.Body)
-	if err != nil {
-		return res, err
-	}
-	if err := json.Unmarshal(data, out); err != nil {
+	if err := decodeJSON(res, out); err != nil {
 		return res, fmt.Errorf("decoding runner response: %w", err)
 	}
 	return res, nil

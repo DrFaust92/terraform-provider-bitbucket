@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strconv"
@@ -187,14 +186,8 @@ func resourceBranchingModelsPut(ctx context.Context, d *schema.ResourceData, m i
 		return diag.FromErr(err)
 	}
 
-	body, readerr := io.ReadAll(branchingModelReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	decodeerr := json.Unmarshal(body, &branchingModel)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(branchingModelReq, &branchingModel); err != nil {
+		return diag.FromErr(err)
 	}
 
 	d.SetId(fmt.Sprintf("%s/%s", d.Get("owner").(string), d.Get("repository").(string)))
@@ -226,16 +219,8 @@ func resourceBranchingModelsRead(ctx context.Context, d *schema.ResourceData, m 
 	}
 
 	var branchingModel *BranchingModel
-	body, readerr := io.ReadAll(branchingModelsReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] Branching Model Response JSON: %v", string(body))
-
-	decodeerr := json.Unmarshal(body, &branchingModel)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(branchingModelsReq, &branchingModel); err != nil {
+		return diag.FromErr(err)
 	}
 
 	// Set default value for Enabled if it is nil

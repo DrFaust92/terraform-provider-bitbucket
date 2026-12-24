@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -136,14 +135,8 @@ func resourceWorkspaceHookCreate(ctx context.Context, d *schema.ResourceData, m 
 		return diag.FromErr(err)
 	}
 
-	body, readerr := io.ReadAll(hookReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	decodeerr := json.Unmarshal(body, &hook)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(hookReq, &hook); err != nil {
+		return diag.FromErr(err)
 	}
 
 	d.SetId(hook.UUID)
@@ -173,14 +166,8 @@ func resourceWorkspaceHookRead(ctx context.Context, d *schema.ResourceData, m in
 	if hookReq.StatusCode == 200 {
 		var hook Hook
 
-		body, readerr := io.ReadAll(hookReq.Body)
-		if readerr != nil {
-			return diag.FromErr(readerr)
-		}
-
-		decodeerr := json.Unmarshal(body, &hook)
-		if decodeerr != nil {
-			return diag.FromErr(decodeerr)
+		if err := decodeJSON(hookReq, &hook); err != nil {
+			return diag.FromErr(err)
 		}
 
 		d.Set("uuid", hook.UUID)

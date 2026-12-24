@@ -2,9 +2,7 @@ package bitbucket
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 
@@ -65,16 +63,8 @@ func dataReadDeployment(ctx context.Context, d *schema.ResourceData, m interface
 	}
 
 	var deploy Deployment
-	body, readerr := io.ReadAll(res.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] Deployment response raw: %s", string(body))
-
-	decodeerr := json.Unmarshal(body, &deploy)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(res, &deploy); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] Deployment response: %#v", deploy)

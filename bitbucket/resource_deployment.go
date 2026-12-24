@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"regexp"
@@ -131,16 +130,8 @@ func resourceDeploymentCreate(ctx context.Context, d *schema.ResourceData, m int
 
 	var deployment Deployment
 
-	body, readerr := io.ReadAll(req.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] deployment create res raw: %v", string(body))
-
-	decodeerr := json.Unmarshal(body, &deployment)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(req, &deployment); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] deployment create res decoded: %#v", deployment)
@@ -175,16 +166,8 @@ func resourceDeploymentRead(ctx context.Context, d *schema.ResourceData, m inter
 	}
 
 	var deploy Deployment
-	body, readerr := io.ReadAll(res.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] deployment response raw: %s", string(body))
-
-	decodeerr := json.Unmarshal(body, &deploy)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(res, &deploy); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] deployment response decoded: %#v", deploy)

@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"regexp"
@@ -420,16 +419,8 @@ func resourceRepositoryRead(ctx context.Context, d *schema.ResourceData, m inter
 
 	var setting RepositoryInheritanceSettings
 
-	body, readerr := io.ReadAll(settingReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("Repository Inheritance Settings raw is: %#v", string(body))
-
-	decodeerr := json.Unmarshal(body, &setting)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(settingReq, &setting); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("Repository Inheritance Settings decoded is: %#v", setting)

@@ -2,9 +2,7 @@ package bitbucket
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -73,16 +71,8 @@ func dataReadGroups(ctx context.Context, d *schema.ResourceData, m interface{}) 
 
 	var grps []*UserGroup
 
-	body, readerr := io.ReadAll(groupsReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] Groups Response JSON: %v", string(body))
-
-	decodeerr := json.Unmarshal(body, &grps)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(groupsReq, &grps); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] Groups Response Decoded: %#v", grps)

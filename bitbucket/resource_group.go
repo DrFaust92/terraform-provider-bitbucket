@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -81,16 +80,8 @@ func resourceGroupsCreate(ctx context.Context, d *schema.ResourceData, m interfa
 		return diag.FromErr(err)
 	}
 
-	body, readerr := io.ReadAll(groupReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] Group Req Response JSON: %v", string(body))
-
-	decodeerr := json.Unmarshal(body, &group)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(groupReq, &group); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] Group Req Response Decoded: %#v", group)
@@ -130,16 +121,8 @@ func resourceGroupsRead(ctx context.Context, d *schema.ResourceData, m interface
 
 	var grp *UserGroup
 
-	body, readerr := io.ReadAll(groupsReq.Body)
-	if readerr != nil {
-		return diag.FromErr(readerr)
-	}
-
-	log.Printf("[DEBUG] Groups Response JSON: %v", string(body))
-
-	decodeerr := json.Unmarshal(body, &grp)
-	if decodeerr != nil {
-		return diag.FromErr(decodeerr)
+	if err := decodeJSON(groupsReq, &grp); err != nil {
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[DEBUG] Groups Response Decoded: %#v", grp)
