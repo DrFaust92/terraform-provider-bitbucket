@@ -1,5 +1,14 @@
 ## Unreleased
 
+### Security
+
+* provider: `password`, `oauth_client_secret` and `oauth_token` are marked sensitive
+* debug logs (`TF_LOG=DEBUG`) no longer contain request bodies, `bitbucket_pipeline_ssh_key` private keys or `bitbucket_workspace_variable` values. Request bodies sent by resources such as `bitbucket_hook` and `bitbucket_workspace_hook` (webhook secret) or `bitbucket_commit_file` (file content) were logged in full
+
+### Improvements
+
+* API errors name the request method and path, for example `GET /2.0/repositories/ws/repo: 404 Not Found: Repository not found`, and transport errors (timeouts, connection resets) name the request that failed
+
 ### Features
 
 * `enforced_signed_commits` on `bitbucket_repository`, `bitbucket_project` and their data sources; `is_personal`, `is_privacy_enforced`, `forking_mode` and `enforced_signed_commits` on the `bitbucket_workspace` data source; `fingerprint`, `expires_on` and `last_used` on `bitbucket_ssh_key`; `added_on`, `expires_on` and `last_used` on `bitbucket_gpg_key`

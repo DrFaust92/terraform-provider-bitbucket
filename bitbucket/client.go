@@ -22,6 +22,7 @@ type Error struct {
 	} `json:"error,omitempty"`
 	Type       string `json:"type,omitempty"`
 	StatusCode int
+	Method     string
 	Endpoint   string
 }
 
@@ -40,7 +41,7 @@ func (e Error) Error() string {
 		message = fmt.Sprintf("%s %s", message, fields)
 	}
 
-	return fmt.Sprintf("API Error: %d %s %s", e.StatusCode, e.Endpoint, message)
+	return fmt.Sprintf("API Error: %d %s %s %s", e.StatusCode, e.Method, e.Endpoint, message)
 }
 
 const (
@@ -75,7 +76,9 @@ func (c *Client) Do(method, endpoint string, payload *bytes.Buffer, contentType 
 	var bodyreader io.Reader
 
 	if payload != nil {
-		log.Printf("[DEBUG] With payload %s", payload.String())
+		// The body is not logged: it can carry secrets such as webhook secrets
+		// or the content of committed files.
+		log.Printf("[DEBUG] With a payload of %d bytes", payload.Len())
 		bodyreader = payload
 	}
 
@@ -112,20 +115,22 @@ func (c *Client) Do(method, endpoint string, payload *bytes.Buffer, contentType 
 	req.Close = true
 
 	resp, err := c.HTTPClient.Do(req)
-	log.Printf("[DEBUG] Resp: %v Err: %v", resp, err)
 	if err != nil {
-		return resp, err
+		return resp, fmt.Errorf("%s %s: %w", method, endpoint, err)
 	}
+	log.Printf("[DEBUG] Response to %s %s: %s", method, endpoint, resp.Status)
 
 	if resp.StatusCode >= 400 || resp.StatusCode < 200 {
 		apiError := Error{
 			StatusCode: resp.StatusCode,
+			Method:     method,
 			Endpoint:   endpoint,
 		}
 
 		body, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("%s %s: HTTP %d, reading the response body: %w", method, endpoint, resp.StatusCode, err)
 		}
 
 		log.Printf("[DEBUG] Resp Body: %s", string(body))

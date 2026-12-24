@@ -32,6 +32,9 @@ func handleClientError(httpResponse *http.Response, err error) error {
 	clientHttpError, ok := err.(bitbucket.GenericSwaggerError)
 	if ok {
 		errorBody := extractErrorMessage(clientHttpError.Body())
+		if req := httpResponse.Request; req != nil && req.URL != nil {
+			return fmt.Errorf("%s %s: %s: %s", req.Method, req.URL.Path, httpResponse.Status, errorBody)
+		}
 		return fmt.Errorf("%s: %s", httpResponse.Status, errorBody)
 	}
 

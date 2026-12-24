@@ -45,6 +45,7 @@ func Provider() *schema.Provider {
 			"password": {
 				Type:          schema.TypeString,
 				Optional:      true,
+				Sensitive:     true,
 				DefaultFunc:   schema.EnvDefaultFunc("BITBUCKET_PASSWORD", nil),
 				ConflictsWith: []string{"oauth_client_id", "oauth_client_secret", "oauth_token"},
 				RequiredWith:  []string{"username"},
@@ -59,6 +60,7 @@ func Provider() *schema.Provider {
 			"oauth_client_secret": {
 				Type:          schema.TypeString,
 				Optional:      true,
+				Sensitive:     true,
 				DefaultFunc:   schema.EnvDefaultFunc("BITBUCKET_OAUTH_CLIENT_SECRET", nil),
 				ConflictsWith: []string{"username", "password", "oauth_token"},
 				RequiredWith:  []string{"oauth_client_id"},
@@ -66,6 +68,7 @@ func Provider() *schema.Provider {
 			"oauth_token": {
 				Type:          schema.TypeString,
 				Optional:      true,
+				Sensitive:     true,
 				DefaultFunc:   schema.MultiEnvDefaultFunc([]string{"BITBUCKET_OAUTH_TOKEN", "BITBUCKET_ACCESS_TOKEN"}, nil),
 				ConflictsWith: []string{"username", "password", "oauth_client_id", "oauth_client_secret"},
 			},
